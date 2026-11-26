@@ -1,1 +1,32 @@
+name: Build V1terUp APK
 
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          mkdir -p app/src/main/assets
+          echo "Подготовка V1terUp"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: V1terUp
+          path: app/build/outputs/apk/**/*.apk
