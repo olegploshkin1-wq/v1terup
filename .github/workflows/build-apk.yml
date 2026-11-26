@@ -1,23 +1,26 @@
 name: Build V1terUp APK
 
-on:
+"on":
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-apk.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
-      - name: Setup Android
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK
@@ -58,8 +61,7 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="V1terUp"
-                  android:usesCleartextTraffic="false">
+                  android:label="V1terUp">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
@@ -80,48 +82,31 @@ jobs:
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.webkit.WebChromeClient;
-          import android.webkit.CookieManager;
 
           public class MainActivity extends Activity {
-              WebView web;
-
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  web = new WebView(this);
+                  WebView web = new WebView(this);
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
-                  web.getSettings().setDatabaseEnabled(true);
-
-                  CookieManager.getInstance().setAcceptCookie(true);
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-
                   web.setWebViewClient(new WebViewClient());
                   web.setWebChromeClient(new WebChromeClient());
 
                   setContentView(web);
                   web.loadUrl("https://v1terup.onrender.com/");
               }
-
-              @Override
-              public void onBackPressed() {
-                  if (web.canGoBack()) {
-                      web.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
-              }
           }
           EOF
 
-      - name: Install Gradle
-        run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
-          unzip -q gradle-8.9-bin.zip
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
       - name: Build APK
-        run: ./gradle-8.9/bin/gradle --no-daemon assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
